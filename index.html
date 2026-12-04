@@ -145,7 +145,8 @@ const app = document.getElementById("app");
 const bar = document.getElementById("bar");
 const step = document.getElementById("step");
 const L = ["A","B","C","D","E","F"];
-let i = -1, ans = {}, result = null;
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+let i = -1, ans = {}, result = null, rid = newId();
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function progress(){
@@ -284,15 +285,15 @@ function showResult(){
   };
 }
 
-// The email goes in its own row, so survey answers stay separate from contact details.
+// Survey answers and the sign-up share an id, so the Sheet puts them on one row.
 function send(extra){
   if (!SHEET_URL) return;
-  const payload = extra.stage==="email" ? {stage:"email", firstName:extra.first, lastName:extra.last, email:extra.email, wantsUpdates:extra.updates, result:result.name, time:new Date().toString()}
-    : {stage:"survey", result:result.name, ...result.counts, ...Object.fromEntries(Object.entries(ans).map(([k,v])=>[k,Array.isArray(v)?v.join("; "):v])), time:new Date().toString()};
+  const payload = extra.stage==="email" ? {id:rid, stage:"email", firstName:extra.first, lastName:extra.last, email:extra.email, wantsUpdates:extra.updates, result:result.name, time:new Date().toString()}
+      : {id:rid, stage:"survey", result:result.name, ...result.counts, ...Object.fromEntries(Object.entries(ans).map(([k,v])=>[k,Array.isArray(v)?v.join("; "):v])), time:new Date().toString()};
   try { fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)}).catch(()=>{}); } catch {}
 }
 
-function reset(){ i=-1; ans={}; result=null; render(); window.scrollTo(0,0); }
+function reset(){ i=-1; ans={}; result=null; rid=newId(); render(); window.scrollTo(0,0); }
 
 render();
 }
