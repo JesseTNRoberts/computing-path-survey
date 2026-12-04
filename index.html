@@ -332,9 +332,9 @@ function setStatus(ok){
 
 function reset(){ i=-1; ans={}; result=null; rid=newId(); surveySaved=null; render(); window.scrollTo(0,0); }
 
-// Load test: open the page with ?stress=100 to simulate 100 students submitting at once.
+// Load test: open the page with ?stress=100 to simulate up to 100 students submitting at once.
 // Every test row is named "STRESS TEST" so it is easy to filter out and delete.
-const stressN = +new URLSearchParams(location.search).get("stress");
+const stressN = Math.min(100, Math.floor(+new URLSearchParams(location.search).get("stress")) || 0); // capped at 100
 if (stressN > 0){
   app.innerHTML = `<section class="intro"><h2>Load test</h2><p>Sends ${stressN} fake students at once (survey + sign-up each, ${stressN*2} requests) to the Sheet. Rows are named STRESS TEST.</p>
     <div class="nav"><button class="btn go" id="run">Run test</button></div><pre id="log" style="white-space:pre-wrap;font-size:14px"></pre></section>`;
