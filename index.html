@@ -80,6 +80,7 @@ textarea:focus,input:focus{border-color:var(--acc);outline:none}
 .nums div{white-space:nowrap}
 .nums strong{display:block;font:700 clamp(22px,5vw,28px) "Space Grotesk",sans-serif}
 .nums span{font-size:13px;color:var(--mut)}
+.bls{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--accText)}
 .src{font-size:13px;color:var(--mut);margin:6px 0 18px}
 .code{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:2px dashed var(--acc);border-radius:16px;padding:16px;margin:18px 0}
 .code strong{font:700 26px "Space Grotesk",sans-serif;letter-spacing:.04em}
@@ -111,11 +112,11 @@ const majors = {
 
 const tracks = {
   A:{key:"cyber",major:"cyber",name:"The Defender",area:"Cybersecurity",blurb:"You think like an attacker so you can stop one. You'd be the one protecting hospitals, banks and cars from people trying to break in.",
-     jobs:[{t:"Cybersecurity analyst (BLS: information security analyst)",pay:"$129,180",growth:"21%",yrs:"2025–35"}]},
+     jobs:[{url:"https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm",t:"Cybersecurity analyst (BLS: information security analyst)",pay:"$129,180",growth:"21%",yrs:"2025–35"}]},
   B:{key:"software",major:"cs",name:"The Builder",area:"Software Development",blurb:"You like making things that actually work and that people actually use, like apps, games and the systems running cars.",
-     jobs:[{t:"Software developer",pay:"$135,980",growth:"~10%",yrs:"2025–35"}]},
+     jobs:[{url:"https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",t:"Software developer",pay:"$135,980",growth:"~10%",yrs:"2025–35"}]},
   C:{key:"ai",major:"ai",name:"The Trainer",area:"AI & Machine Learning",blurb:"You're drawn to building systems that learn from examples instead of following rules someone wrote by hand.",
-     jobs:[{t:"Data scientist",pay:"$120,230",growth:"35%",yrs:"2025–35"},{t:"AI research & model development",pay:"$140,300",growth:"22%",yrs:"2025–35"}]}
+     jobs:[{url:"https://www.bls.gov/ooh/math/data-scientists.htm",t:"Data scientist",pay:"$120,230",growth:"35%",yrs:"2025–35"},{url:"https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm",t:"AI research & model development",pay:"$140,300",growth:"22%",yrs:"2025–35"}]}
 };
 const hybrids = {
   AB:{name:"The Secure Builder",majors:["cyber","cs"],blurb:"You're a mix of Defender and Builder: you'd write software that's hard to break from day one."},
@@ -239,7 +240,8 @@ function score(){
 function statCard(j){
   return `<div class="stat"><h3>${esc(j.t)}</h3><div class="nums">
     <div><strong>${esc(j.pay)}</strong><span>median yearly pay</span></div>
-    <div><strong>+${esc(j.growth)}</strong><span>job growth, ${esc(j.yrs)}</span></div></div></div>`;
+    <div><strong>+${esc(j.growth)}</strong><span>job growth, ${esc(j.yrs)}</span></div></div>
+    <a class="bls" href="${j.url}" target="_blank" rel="noopener">See the BLS listing</a></div>`;
 }
 
 function showResult(){
