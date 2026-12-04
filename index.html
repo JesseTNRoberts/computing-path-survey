@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find Your Computing Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, quick, phone-first; feels like a short game, not a form.
+   IDEA: a sorting quiz card students tap through in under 3 minutes.
+   PICTURE: the quiz card itself, with a progress rail; the result is a bold reveal band.
+   COLOUR and TYPE: Tennessee Tech purple #753BBD and gold #FFD100 (tntech.edu palette); Space Grotesk + Inter.
+   LAYOUT: one calm column, max 640px, big tap targets. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b22);--ink:light-dark(#16101f,#f3eefa);--mut:light-dark(#5d5868,#b9aecb);--line:light-dark(#e6e1ee,#2e2145);--card:light-dark(#ffffff,#1d1130);--acc:#753BBD;--gold:#FFD100;--accInk:#ffffff;--mist:light-dark(#f2ecfa,#2a1a42);--accText:light-dark(#753BBD,#FFD100)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accText);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px max(5vw,16px) 0;max-width:640px;margin:0 auto}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.top h1{font-size:clamp(28px,6vw,40px);margin-top:4px}
+.rail{height:8px;background:var(--mist);border-radius:99px;margin-top:16px;overflow:hidden}
+.rail i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .35s ease}
+.step{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+<header class="top">
+  <p>Tennessee Tech · Department of Computer Science</p>
+  <h1 id="title">Which kind of computer scientist are you?</h1>
+  <div class="rail" aria-hidden="true"><i id="bar"></i></div>
+  <div class="step" id="step">Takes about 3 minutes</div>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:20px max(5vw,16px) 48px}
+.q h2{font-size:clamp(22px,4.6vw,28px);margin:6px 0 18px}
+.kicker{font-size:14px;color:var(--mut);margin:0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:var(--acc)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--mist)}
+.opt b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mist);font:700 14px "Space Grotesk",sans-serif}
+.opt[aria-pressed=true] b{background:var(--acc);color:var(--accInk)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale .opt{flex-direction:column;align-items:center;text-align:center;padding:10px 4px;font-size:13px;gap:6px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
+textarea,input[type=text],input[type=email]{width:100%;font-size:16px;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--acc);outline:none}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.nav{display:flex;gap:10px;margin-top:22px}
+.btn{min-height:48px;padding:0 22px;border-radius:99px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.go{margin-left:auto}
+.intro{background:var(--mist);border-radius:18px;padding:22px}
+.intro h2{font-size:26px;margin-bottom:8px}
+.intro p{margin:0 0 6px}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.reveal{background:var(--acc);color:var(--accInk);border-radius:20px;padding:26px 22px;margin-bottom:18px}
+.reveal p{margin:0;opacity:.9}
+.reveal h2{color:var(--gold)}
+.reveal h2{font-size:clamp(34px,8vw,48px);margin:6px 0 10px}
+.reveal .blurb{font-size:17px;opacity:1}
+.stats{display:grid;gap:10px;margin:14px 0 6px}
+.stat{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.stat h3{font-size:17px;margin-bottom:8px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 24px}
+.nums div{white-space:nowrap}
+.nums strong{display:block;font:700 clamp(22px,5vw,28px) "Space Grotesk",sans-serif}
+.nums span{font-size:13px;color:var(--mut)}
+.src{font-size:13px;color:var(--mut);margin:6px 0 18px}
+.code{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:2px dashed var(--acc);border-radius:16px;padding:16px;margin:18px 0}
+.code strong{font:700 26px "Space Grotesk",sans-serif;letter-spacing:.04em}
+.code p{margin:0;width:100%;font-size:14px;color:var(--mut)}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+.code>input[type=email]{width:100%}
+.chk strong{color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);cursor:pointer;width:100%}
+.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--acc)}
+.sample{font-size:12px;color:var(--mut);margin-top:24px}
+.majors{display:grid;gap:10px;margin-bottom:20px}
+.maj{background:var(--mist);border-radius:16px;padding:16px 18px}
+.maj h3{font-size:clamp(22px,5vw,26px);margin:2px 0 2px}
+.maj .conc{margin:0 0 8px;font-weight:600;color:var(--accText)}
+.maj p{margin:0 0 8px}
+.maj a{color:var(--ink);font-weight:600}
+.done{text-align:center;padding:30px 0}
+</style>
+
+<script>
+{
+const SHEET_URL = ""; // Paste your Apps Script web-app URL here when the Sheet is ready.
+// Tennessee Tech majors, from tntech.edu (Dec 2026).
+const majors = {
+  cyber:{deg:"B.S. in Computer Science",conc:"Information Assurance & Cybersecurity concentration",url:"https://www.tntech.edu/majors/computer-science_information-assurance-cyber-security.php",why:"Tech is an NSA/DHS Center of Academic Excellence in Cyber Defense Education."},
+  cs:{deg:"B.S. in Computer Science",conc:"core program",url:"https://www.tntech.edu/majors/computer-science.php",why:"The core CS degree: programming, algorithms, systems and software engineering."},
+  ai:{deg:"B.S. in Artificial Intelligence",conc:"new for Fall 2026",url:"https://www.tntech.edu/majors/artificial-intelligence.php",why:"The first bachelor's degree in Tennessee focused on how AI systems are built."}
+};
+
+const tracks = {
+  A:{key:"cyber",major:"cyber",name:"The Defender",area:"Cybersecurity",blurb:"You think like an attacker so you can stop one. You'd be the one protecting hospitals, banks and cars from people trying to break in.",
+     jobs:[{t:"Cybersecurity analyst (BLS: information security analyst)",pay:"$129,180",growth:"21%",yrs:"2025–35"}]},
+  B:{key:"software",major:"cs",name:"The Builder",area:"Software Development",blurb:"You like making things that actually work and that people actually use, like apps, games and the systems running cars.",
+     jobs:[{t:"Software developer",pay:"$135,980",growth:"~10%",yrs:"2025–35"}]},
+  C:{key:"ai",major:"ai",name:"The Trainer",area:"AI & Machine Learning",blurb:"You're drawn to building systems that learn from examples instead of following rules someone wrote by hand.",
+     jobs:[{t:"Data scientist",pay:"$120,230",growth:"35%",yrs:"2025–35"},{t:"AI research & model development",pay:"$140,300",growth:"22%",yrs:"2025–35"}]}
+};
+const hybrids = {
+  AB:{name:"The Secure Builder",majors:["cyber","cs"],blurb:"You're a mix of Defender and Builder: you'd write software that's hard to break from day one."},
+  BC:{name:"The Intelligent Builder",majors:["ai","cs"],blurb:"You're a mix of Builder and Trainer: you'd turn models that learn into real products people use."},
+  AC:{name:"The AI Guardian",majors:["ai","cyber"],blurb:"You're a mix of Defender and Trainer: you'd use machine learning to catch threats, or protect AI systems themselves."}
+};
+
+const qs = [
+  {id:"s1",type:"sort",kicker:"Imagine you work for a game company. You'd most enjoy…",opts:["Stopping players from cheating or hacking the game","Building the game's code and features","Building AI that learns from how players behave, like smarter opponents or better matchmaking"]},
+  {id:"s2",type:"sort",kicker:"Now you work for a car company. You'd rather work on…",opts:["Protecting the car's CAN bus so no one can hack into it","Developing the car's operating system","Predictive safety systems that spot hazards before the driver does"]},
+  {id:"s3",type:"sort",kicker:"At a hospital, you'd rather be…",opts:["Protecting patient records from ransomware","Building the app doctors and patients use","Training models that help spot disease in scans"]},
+  {id:"s4",type:"sort",kicker:"Which headline would you love to be in?",opts:["“Teen stops major cyberattack”","“Student's app hits a million downloads”","“Student's AI learns to detect wildfires from satellite images”"]},
+  {id:"s5",type:"sort",kicker:"Pick a challenge:",opts:["Finding the hidden weakness in a system","Building something from scratch that works","Teaching a computer to recognize something it's never been told the rules for"]},
+  {id:"bridge",type:"bridge"},
+  {id:"grade",type:"one",kicker:"What grade are you in?",opts:["9th","10th","11th","12th","Other"]},
+  {id:"exp",type:"many",kicker:"Which of these have you done? Pick all that apply.",opts:["Taken a CS class","Coded on my own","Clubs or camps","None yet"]},
+  {id:"likely",type:"scale",kicker:"How likely are you to study computing after high school?",ends:["Very unlikely","Very likely"]},
+  {id:"comesToMind",type:"text",kicker:"When you think about a career in computing, what comes to mind?",optional:true},
+  {id:"wantToKnow",type:"text",kicker:"What would you want to know before deciding whether to study computing?",optional:true},
+  {id:"skillsMatter",type:"scale",kicker:"Whatever you plan to study, how much do you expect computing or AI skills to matter in your career?",ends:["Not at all","A lot"]},
+  {id:"field",type:"line",kicker:"If not computing, what field interests you most right now?",optional:true},
+  {id:"influences",type:"many",kicker:"Where do most of your impressions of tech careers come from? Pick all that apply.",opts:["Family","Teachers","Social media","News","Friends","Other"]}
+];
+
+const app = document.getElementById("app");
+const bar = document.getElementById("bar");
+const step = document.getElementById("step");
+const L = ["A","B","C","D","E","F"];
+let i = -1, ans = {}, result = null;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function progress(){
+  const n = qs.length + 1;
+  bar.style.width = Math.max(0,Math.min(100,((i+1)/n)*100)) + "%";
+  step.textContent = i < 0 ? "Takes about 3 minutes" : i < qs.length ? `Question ${Math.min(i+1,qs.length)} of ${qs.length}` : "Your result";
+}
+
+function intro(){
+  app.innerHTML = `<section class="intro fade">
+    <h2>Find your path in computing</h2>
+    <p>Answer five quick scenarios and we'll tell you whether you lean toward cybersecurity, software development or AI.</p>
+    <p>Then a few short questions about how you see computing careers. There are no right answers.</p>
+    <div class="nav"><button class="btn go" id="start">Start</button></div></section>`;
+  document.getElementById("start").onclick = () => { i = 0; render(); };
+}
+
+function answered(q){
+  const v = ans[q.id];
+  if (q.optional || q.type==="bridge") return true;
+  if (q.type==="many") return Array.isArray(v) && v.length>0;
+  return v !== undefined && v !== "";
+}
+
+function render(){
+  progress();
+  if (i < 0) return intro();
+  if (i >= qs.length) return showResult();
+  const q = qs[i];
+  let body = "";
+  if (q.type==="bridge"){
+    body = `<section class="intro fade"><h2>Your result is almost ready</h2>
+      <p>First, a few quick questions about how you see computing. They help us improve our program, and they don't change your result.</p></section>`;
+  } else {
+    let field = "";
+    if (q.type==="sort"||q.type==="one"||q.type==="many"){
+      const v = ans[q.id];
+      field = `<div class="opts">${q.opts.map((o,k)=>{
+        const on = q.type==="many" ? (v||[]).includes(o) : v===(q.type==="sort"?L[k]:o);
+        return `<button class="opt" data-k="${k}" aria-pressed="${on}"><b>${q.type==="many"?(on?"✓":""):L[k]}</b><span>${esc(o)}</span></button>`;
+      }).join("")}</div>`;
+    } else if (q.type==="scale"){
+      field = `<div class="scale">${[1,2,3,4,5].map(n=>`<button class="opt" data-k="${n}" aria-pressed="${ans[q.id]===n}"><b>${n}</b></button>`).join("")}</div>
+        <div class="ends"><span>${esc(q.ends[0])}</span><span>${esc(q.ends[1])}</span></div>`;
+    } else if (q.type==="text"){
+      field = `<textarea id="f" aria-label="${esc(q.kicker)}" placeholder="Type your answer">${esc(ans[q.id]||"")}</textarea><div class="hint">Optional</div>`;
+    } else {
+      field = `<input type="text" id="f" aria-label="${esc(q.kicker)}" placeholder="e.g. nursing, business, art" value="${esc(ans[q.id]||"")}"><div class="hint">Optional</div>`;
+    }
+    body = `<section class="q fade"><h2>${esc(q.kicker)}</h2>${field}</section>`;
+  }
+  const last = i === qs.length-1;
+  app.innerHTML = body + `<div class="nav">
+    <button class="btn ghost" id="back">Back</button>
+    <button class="btn go" id="next" ${answered(q)?"":"disabled"}>${last?"See my result":"Next"}</button></div>`;
+
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const k = +b.dataset.k;
+    if (q.type==="sort") ans[q.id] = L[k];
+    else if (q.type==="one") ans[q.id] = q.opts[k];
+    else if (q.type==="scale") ans[q.id] = k;
+    else {
+      let v = ans[q.id] || [], o = q.opts[k];
+      if (o==="None yet") v = v.includes(o)?[]:[o];
+      else { v = v.filter(x=>x!=="None yet"); v = v.includes(o)?v.filter(x=>x!==o):[...v,o]; }
+      ans[q.id] = v;
+    }
+    // Update selection in place so the screen doesn't redraw or flash.
+    app.querySelectorAll(".opt").forEach(x=>{
+      const kk = +x.dataset.k, v = ans[q.id];
+      const on = q.type==="many" ? (v||[]).includes(q.opts[kk])
+        : q.type==="sort" ? v===L[kk] : q.type==="one" ? v===q.opts[kk] : v===kk;
+      x.setAttribute("aria-pressed", on);
+      if (q.type==="many") x.querySelector("b").textContent = on ? "✓" : "";
+    });
+    document.getElementById("next").disabled = !answered(q);
+  });
+  const f = document.getElementById("f");
+  if (f) f.oninput = () => { ans[q.id] = f.value; };
+  document.getElementById("back").onclick = () => { i--; render(); };
+  document.getElementById("next").onclick = () => { i++; render(); };
+}
+
+function score(){
+  const c = {A:0,B:0,C:0};
+  qs.filter(q=>q.type==="sort").forEach(q=>{ if (ans[q.id]) c[ans[q.id]]++; });
+  const max = Math.max(c.A,c.B,c.C);
+  const top = Object.keys(c).filter(k=>c[k]===max);
+  return {counts:c, top};
+}
+
+function statCard(j){
+  return `<div class="stat"><h3>${esc(j.t)}</h3><div class="nums">
+    <div><strong>${esc(j.pay)}</strong><span>median yearly pay</span></div>
+    <div><strong>+${esc(j.growth)}</strong><span>job growth, ${esc(j.yrs)}</span></div></div></div>`;
+}
+
+function showResult(){
+  const {counts, top} = score();
+  let name, area, blurb, jobs, mk;
+  if (top.length===1){ const t = tracks[top[0]]; name=t.name; area=t.area; blurb=t.blurb; jobs=t.jobs; mk=[t.major]; }
+  else { const k = top.sort().join(""); const h = hybrids[k]; name=h.name; area=top.map(x=>tracks[x].area).join(" + "); blurb=h.blurb; jobs=top.flatMap(x=>tracks[x].jobs); mk=h.majors; }
+  const majorHtml = mk.map((m,n)=>{ const d = majors[m]; return `<div class="maj">
+    <p class="kicker">${mk.length>1?(n?"Or consider":"Your best fit at Tennessee Tech"):"Your major at Tennessee Tech"}</p>
+    <h3>${esc(d.deg)}</h3><p class="conc">${esc(d.conc)}</p><p>${esc(d.why)}</p>
+    <a href="${d.url}">Learn about this major</a></div>`; }).join("");
+  result = {name, counts};
+  send({stage:"survey"});
+  app.innerHTML = `<section class="fade">
+    <div class="reveal"><p>You're…</p><h2>${esc(name)}</h2><p class="blurb">${esc(blurb)}</p></div>
+    <div class="majors">${majorHtml}</div>
+    <p class="kicker">Careers in ${esc(area)}</p>
+    <div class="stats">${jobs.map(statCard).join("")}</div>
+    <p class="src">U.S. Bureau of Labor Statistics. Pay is the median for all workers in May 2025, not a starting salary. For comparison, all U.S. jobs had a median of $50,980 and are projected to grow 3.5% from 2025 to 2035.</p>
+    <form id="em" class="code q">
+      <h2 style="font-size:22px;margin:0;width:100%">Get your application fee waiver</h2>
+      <p>Leave your name and email, and after our visit we'll email you a code to waive Tennessee Tech's application fee.</p>
+      <div class="names"><input type="text" id="first" placeholder="First name" autocomplete="given-name" aria-label="First name"><input type="text" id="last" placeholder="Last name" autocomplete="family-name" aria-label="Last name"></div>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">
+      <label class="chk"><input type="checkbox" id="updates" checked> <span><strong>I'm interested in computer science or artificial intelligence at Tennessee Tech</strong> and would like to stay in touch via email.</span></label>
+      <div class="nav" style="width:100%;margin-top:4px"><button class="btn ghost" type="button" id="again">Start over</button><button class="btn go" type="submit">Email my code</button></div>
+    </form></section>`;
+  document.getElementById("again").onclick = reset;
+  document.getElementById("em").onsubmit = e => {
+    e.preventDefault();
+    const g = id => document.getElementById(id);
+    const first = g("first").value.trim(), last = g("last").value.trim(), v = g("email").value.trim();
+    if (!first) { g("first").focus(); return; }
+    if (!last) { g("last").focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { g("email").focus(); return; }
+    send({stage:"email", first, last, email:v, updates:g("updates").checked});
+    e.target.innerHTML = `<div class="done" style="width:100%"><h2 style="font-size:24px">Thanks, ${esc(first)}!</h2><p class="hint">We'll email your fee waiver code to ${esc(v)} after our visit.</p>
+      <button class="btn ghost" type="button" id="again2">Start over</button></div>`;
+    document.getElementById("again2").onclick = reset;
+  };
+}
+
+// The email goes in its own row, so survey answers stay separate from contact details.
+function send(extra){
+  if (!SHEET_URL) return;
+  const payload = extra.stage==="email" ? {stage:"email", firstName:extra.first, lastName:extra.last, email:extra.email, wantsUpdates:extra.updates, result:result.name, time:new Date().toString()}
+    : {stage:"survey", result:result.name, ...result.counts, ...Object.fromEntries(Object.entries(ans).map(([k,v])=>[k,Array.isArray(v)?v.join("; "):v])), time:new Date().toString()};
+  try { fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)}).catch(()=>{}); } catch {}
+}
+
+function reset(){ i=-1; ans={}; result=null; render(); window.scrollTo(0,0); }
+
+render();
+}
+</script>
+</body>
+</html>
